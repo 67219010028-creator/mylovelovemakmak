@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Love Circle</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    overflow:hidden;
+}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+window.onload = function(){
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let angle = 0;
+let text = "I love you";
+
+let img = new Image();
+img.src = "girl.png"; // 🔥 ถ้าชื่อไม่ตรงให้แก้ตรงนี้
+
+let imageLoaded = false;
+
+img.onload = function(){
+    imageLoaded = true;
+};
+
+img.onerror = function(){
+    console.log("หารูปไม่เจอ!");
+};
+
+function draw(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    let centerX = canvas.width/2;
+    let centerY = canvas.height/2;
+
+    let imgSize = 220;
+
+    // 💗 วาดรูปถ้ามี
+    if(imageLoaded){
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, imgSize/2, 0, Math.PI*2);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.drawImage(
+            img,
+            centerX - imgSize/2,
+            centerY - imgSize/2,
+            imgSize,
+            imgSize
+        );
+        ctx.restore();
+
+        // กรอบเรืองแสง
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, imgSize/2, 0, Math.PI*2);
+        ctx.strokeStyle = "pink";
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "pink";
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+    }
+
+    // 💞 วงข้อความ
+    ctx.fillStyle = "pink";
+    ctx.font = "22px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    let radius = 320;
+
+    let textWidth = ctx.measureText(text).width;
+    let circumference = 2 * Math.PI * radius;
+    let total = Math.floor(circumference / (textWidth + 30));
+
+    for(let i=0;i<total;i++){
+
+        let a = angle + i*(Math.PI*2/total);
+
+        let x = centerX + Math.cos(a)*radius;
+        let y = centerY + Math.sin(a)*radius;
+
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(a + Math.PI/2);
+        ctx.fillText(text,0,0);
+        ctx.restore();
+    }
+
+    angle += 0.015;
+    requestAnimationFrame(draw);
+}
+
+draw();
+
+}
+</script>
+
+</body>
+</html>
